@@ -13,19 +13,22 @@ import sys
 OUTPUT_PATH = "/output/entry.txt"
 MAX_CHARS = 200
 
-# One dog's Yelp review of a fire hydrant. The stars are the premise:
-# every dog in the neighborhood already left a five-star review here,
-# and the punchline re-reads the whole review as the act of marking.
-REVIEW = (
-    "This hydrant smells like every dog in the neighborhood "
-    "left a five-star review, so I left mine too. "
-    "\u2605\u2605\u2605\u2605\u2605"
-)
+# The review, built from its parts so the joke's structure stays visible:
+# the setup (every dog already rated this hydrant five stars), the
+# punchline (the reviewer leaves a review of his own, by marking), and
+# the stars, which are the premise rather than the verdict.
+SETUP = "This hydrant smells like every dog in the neighborhood left a five-star review, "
+PUNCHLINE = "so I left mine too. "
+STARS = "\u2605\u2605\u2605\u2605\u2605"
 
 
 def build_review() -> str:
-    """Return the review, enforcing the gate before anything is written."""
-    text = REVIEW
+    """Assemble the review from its parts and return it."""
+    return SETUP + PUNCHLINE + STARS
+
+
+def validate(text: str) -> str:
+    """Enforce the gate (one line, 1-200 chars, non-blank) and return text."""
     if not text.strip():
         raise ValueError("review must not be blank")
     if "\n" in text or "\r" in text:
@@ -37,7 +40,7 @@ def build_review() -> str:
 
 def main() -> None:
     try:
-        review = build_review()
+        review = validate(build_review())
     except ValueError as exc:
         print(f"invalid review: {exc}", file=sys.stderr)
         raise SystemExit(1)
